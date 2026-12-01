@@ -6,8 +6,6 @@
 #include "memory/fb_pool.hxx"
 #include "memory/SlicePool.hxx"
 
-#include <random>
-
 namespace SSH {
 
 Serializer::Serializer() noexcept
@@ -22,17 +20,6 @@ Serializer::~Serializer() noexcept
 {
 	if (buffer.data() != nullptr)
 		fb_pool_get().Free(*area, buffer.data());
-}
-
-void
-Serializer::WriteRandom(std::size_t size)
-{
-	const auto s = WriteN(size);
-
-	static std::independent_bits_engine<std::default_random_engine, 8, uint8_t> r;
-	std::generate(s.begin(), s.end(), [](){
-		return static_cast<std::byte>(r());
-	});
 }
 
 } // namespace SSH

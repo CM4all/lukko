@@ -2,6 +2,7 @@ cm4all-lukko (0.75) unstable; urgency=low
 
   * zeroconf: reject NaN weights
   * git: disable config-defined hooks
+  * ssh: pad packets with zeroes instead of randomness
 
  --   
 

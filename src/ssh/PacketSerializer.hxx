@@ -18,10 +18,16 @@ public:
 		WriteU8(static_cast<uint8_t>(msg));
 	}
 
-	std::size_t Pad(std::size_t block_size, std::size_t exclude) {
+	constexpr std::size_t Pad(std::size_t block_size, std::size_t exclude) {
 		const std::size_t padding_length = Padding(size() - exclude, block_size);
 		// TODO more padding?
-		WriteRandom(padding_length);
+
+		/* RFC 4253 says the padding "SHOULD" be random, but
+		   that is pointless: before key exchange, it is sent
+		   in cleartext, and all of our ciphers are secure
+		   against known plaintext (this would need to be
+		   revisited if CBC were ever supported) */
+		WriteZero(padding_length);
 		return padding_length;
 	}
 
