@@ -324,7 +324,9 @@ commands, the git installation used for this must be version 2.45.1
 or newer (or a maintenance release with the May 2024 security fixes,
 e.g. 2.39.4).  Lukko relies on its support for ``GIT_NO_LAZY_FETCH``
 to prevent commands configured in the (client-writable) repository
-from being executed.
+from being executed.  Git 2.54 is not supported, because its
+config-defined hooks (``hook.<name>.command``) can only be disabled
+with ``hook.<event>.enabled``, which was added in git 2.55.
 
 
 Authentication

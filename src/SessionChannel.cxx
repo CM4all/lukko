@@ -612,7 +612,7 @@ SessionChannel::ExecGit(const char *cmd, const char *default_exec_path,
 
 	/* override configuration options (from the client-writable
 	   repository config) which make git execute commands */
-	p.PutEnv("GIT_CONFIG_COUNT=8");
+	p.PutEnv("GIT_CONFIG_COUNT=15");
 	p.PutEnv("GIT_CONFIG_KEY_0=core.alternateRefsCommand");
 	p.PutEnv("GIT_CONFIG_VALUE_0=true");
 	p.PutEnv("GIT_CONFIG_KEY_1=core.fsmonitor");
@@ -632,6 +632,25 @@ SessionChannel::ExecGit(const char *cmd, const char *default_exec_path,
 	   execute "gc.recentObjectsHook" */
 	p.PutEnv("GIT_CONFIG_KEY_7=receive.autogc");
 	p.PutEnv("GIT_CONFIG_VALUE_7=false");
+
+	/* disable all hooks of the events git-receive-pack runs,
+	   including config-defined hooks ("hook.<name>.command",
+	   git 2.54+) which core.hooksPath doesn't affect; this
+	   per-event switch needs git 2.55 */
+	p.PutEnv("GIT_CONFIG_KEY_8=hook.pre-receive.enabled");
+	p.PutEnv("GIT_CONFIG_VALUE_8=false");
+	p.PutEnv("GIT_CONFIG_KEY_9=hook.update.enabled");
+	p.PutEnv("GIT_CONFIG_VALUE_9=false");
+	p.PutEnv("GIT_CONFIG_KEY_10=hook.post-receive.enabled");
+	p.PutEnv("GIT_CONFIG_VALUE_10=false");
+	p.PutEnv("GIT_CONFIG_KEY_11=hook.post-update.enabled");
+	p.PutEnv("GIT_CONFIG_VALUE_11=false");
+	p.PutEnv("GIT_CONFIG_KEY_12=hook.reference-transaction.enabled");
+	p.PutEnv("GIT_CONFIG_VALUE_12=false");
+	p.PutEnv("GIT_CONFIG_KEY_13=hook.proc-receive.enabled");
+	p.PutEnv("GIT_CONFIG_VALUE_13=false");
+	p.PutEnv("GIT_CONFIG_KEY_14=hook.push-to-checkout.enabled");
+	p.PutEnv("GIT_CONFIG_VALUE_14=false");
 
 	if (execute_options.process_name != nullptr)
 		p.SetProcessName(execute_options.process_name);
