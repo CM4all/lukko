@@ -1,6 +1,6 @@
 cm4all-lukko (0.75) unstable; urgency=low
 
-  * 
+  * zeroconf: reject NaN weights
 
  --   
 
