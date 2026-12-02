@@ -5,7 +5,7 @@ cm4all-lukko (0.75) unstable; urgency=low
   * spawn: disallow socketcall() in syscall filter on i386
   * ssh: pad packets with zeroes instead of randomness
 
- --   
+ -- Max Kellermann <max.kellermann@ionos.com>  Wed, 02 Dec 2026 14:25:40 +0100
 
 cm4all-lukko (0.74) unstable; urgency=low
 
