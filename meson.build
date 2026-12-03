@@ -124,7 +124,7 @@ libcommon_enable_json = get_option('json')
 libcommon_enable_seccomp = get_option('seccomp')
 libcommon_enable_spawn_local = false
 
-openssl_min_version = '3.0.8'
+openssl_min_version = '3.5'
 
 subdir('libcommon/src/util')
 subdir('libcommon/src/co')
