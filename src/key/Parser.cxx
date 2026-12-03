@@ -15,6 +15,7 @@
 #ifdef HAVE_OPENSSL
 #include "key/RSAKey.hxx"
 #include "key/ECDSAKey.hxx"
+#include "key/MlDsa44Ed25519Key.hxx"
 #include "openssl/DeserializeEC.hxx"
 #include "openssl/DeserializeRSA.hxx"
 #include "lib/openssl/Error.hxx"
@@ -82,6 +83,15 @@ ParseSSHAgentKey(SSH::Deserializer &d)
 		const auto d_ = d.ReadLengthEncoded();
 
 		return std::make_unique<ECDSAKey>(DeserializeEC(curve_name, q, d_));
+	} else if (key_type == "ssh-mldsa44-ed25519"sv) {
+		// the public key is derived from the secret key
+		d.ReadLengthEncoded();
+
+		const auto secret_key = d.ReadLengthEncoded();
+		if (secret_key.size() != MlDsa44Ed25519Key::SECRET_KEY_SIZE)
+			throw std::invalid_argument{"Malformed mldsa44-ed25519 key"};
+
+		return std::make_unique<MlDsa44Ed25519Key>(secret_key.first<MlDsa44Ed25519Key::SECRET_KEY_SIZE>());
 #endif // HAVE_OPENSSL
 	} else
 		throw std::invalid_argument{"Unsupported key type"};
@@ -169,6 +179,12 @@ try {
 		const auto q = d.ReadLengthEncoded();
 
 		return std::make_unique<ECDSAKey>(DeserializeECPublic(curve_name, q));
+	} else if (algorithm == "ssh-mldsa44-ed25519"sv) {
+		const auto public_key = d.ReadLengthEncoded();
+		if (public_key.size() != MlDsa44Ed25519Key::PUBLIC_KEY_SIZE)
+			throw std::invalid_argument{"Malformed mldsa44-ed25519 key"};
+
+		return std::make_unique<MlDsa44Ed25519Key>(public_key.first<MlDsa44Ed25519Key::PUBLIC_KEY_SIZE>());
 #endif // HAVE_OPENSSL
 	} else
 		throw std::invalid_argument{"Unsupported key algorithm"};

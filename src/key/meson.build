@@ -4,6 +4,7 @@ if ssh_openssl_dep.found()
   key_sources += [
     'ECDSAKey.cxx',
     'RSAKey.cxx',
+    'MlDsa44Ed25519Key.cxx',
   ]
 endif
 

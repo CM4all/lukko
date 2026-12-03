@@ -80,6 +80,7 @@ LoadHostKeys(const std::filesystem::path &config_directory)
 #ifdef HAVE_OPENSSL
 		"host_ecdsa_key"sv,
 		"host_rsa_key"sv,
+		"host_mldsa44_ed25519_key"sv,
 #endif
 	};
 

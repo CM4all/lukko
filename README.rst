@@ -22,7 +22,7 @@ Optional dependencies:
 
 - `Avahi <https://www.avahi.org/>`__ for Zeroconf support
 - `systemd <https://www.freedesktop.org/wiki/Software/systemd/>`__
-- `OpenSSL 3.5 <https://www.openssl.org/>`__ for ECDSA, RSA support
+- `OpenSSL 3.5 <https://www.openssl.org/>`__ for ECDSA, RSA, ML-DSA support
 - `libmd <https://www.hadrons.org/software/libmd/>`__ for SHA2-384
   digest support
 - `libcap2 <https://sites.google.com/site/fullycapable/>`__ for
