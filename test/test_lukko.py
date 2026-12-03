@@ -65,12 +65,18 @@ def test_openssh_client(user: str, address: str, port: int) -> None:
         options2['IdentityFile'] = os.path.join(config_directory, 'client', f'id_{key_type}')
         test_auth(user, address, port, options2)
 
+    host_key_algorithms = ['ssh-ed25519', 'ecdsa-sha2-nistp256', 'rsa-sha2-256', 'rsa-sha2-512', 'ssh-rsa']
+
+    # requires OpenSSH 10.6
+    if 'ssh-mldsa44-ed25519' in subprocess.check_output([ssh, '-Q', 'HostKeyAlgorithms'], text=True).split():
+        host_key_algorithms.append('ssh-mldsa44-ed25519')
+
     # test all combinations of kex, host key algorithm, cipher
     options2 = dict(options)
     for kex in ('curve25519-sha256', 'ecdh-sha2-nistp256'):
         options2['KexAlgorithms'] = kex
 
-        for host_key_algorithm in ('ssh-ed25519', 'ecdsa-sha2-nistp256', 'rsa-sha2-256', 'rsa-sha2-512', 'ssh-rsa'):
+        for host_key_algorithm in host_key_algorithms:
             options2['HostKeyAlgorithms'] = host_key_algorithm
 
             for cipher in ('chacha20-poly1305@openssh.com',
