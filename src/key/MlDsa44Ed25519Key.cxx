@@ -7,12 +7,12 @@
 #include "ssh/Deserializer.hxx"
 #include "lib/openssl/Error.hxx"
 #include "lib/sodium/SHA512.hxx"
+#include "lib/sodium/SignEd25519.hxx"
 #include "util/SpanCast.hxx"
 
 #include <openssl/core_names.h>
 #include <openssl/params.h>
 
-#include <sodium/crypto_sign_ed25519.h>
 #include <sodium/utils.h>
 
 #include <algorithm>
@@ -23,10 +23,7 @@ using std::string_view_literals::operator""sv;
 
 static constexpr char mldsa_name[] = "ML-DSA-44";
 static constexpr std::size_t MLDSA_SIGNATURE_SIZE = 2420;
-static constexpr std::size_t SIGNATURE_SIZE = MLDSA_SIGNATURE_SIZE + crypto_sign_ed25519_BYTES;
-
-static_assert(MlDsa44Ed25519Key::PUBLIC_KEY_SIZE == MlDsa44Ed25519Key::MLDSA_PUBLIC_KEY_SIZE + crypto_sign_ed25519_PUBLICKEYBYTES);
-static_assert(MlDsa44Ed25519Key::SECRET_KEY_SIZE == MlDsa44Ed25519Key::MLDSA_SEED_SIZE + crypto_sign_ed25519_SEEDBYTES);
+static constexpr std::size_t SIGNATURE_SIZE = MLDSA_SIGNATURE_SIZE + sizeof(Ed25519Signature);
 
 static constexpr std::string_view composite_prefix = "CompositeAlgorithmSignatures2025"sv;
 static constexpr std::string_view composite_label = "COMPSIG-MLDSA44-Ed25519-SHA512"sv;
@@ -189,8 +186,8 @@ MlDsa44Ed25519Key::MlDsa44Ed25519Key(Generate)
 
 	GetMlDsaPublicKey(std::span{public_key}.first<MLDSA_PUBLIC_KEY_SIZE>(), *mldsa_key);
 
-	crypto_sign_ed25519_keypair(reinterpret_cast<unsigned char *>(public_key.data() + MLDSA_PUBLIC_KEY_SIZE),
-				    reinterpret_cast<unsigned char *>(ed25519_secret_key.data()));
+	crypto_sign_ed25519_keypair(std::span{public_key}.last<sizeof(Ed25519PublicKey)>(),
+				    ed25519_secret_key);
 }
 
 MlDsa44Ed25519Key::MlDsa44Ed25519Key(std::span<const std::byte, SECRET_KEY_SIZE> secret_key)
@@ -198,9 +195,9 @@ MlDsa44Ed25519Key::MlDsa44Ed25519Key(std::span<const std::byte, SECRET_KEY_SIZE>
 {
 	GetMlDsaPublicKey(std::span{public_key}.first<MLDSA_PUBLIC_KEY_SIZE>(), *mldsa_key);
 
-	crypto_sign_ed25519_seed_keypair(reinterpret_cast<unsigned char *>(public_key.data() + MLDSA_PUBLIC_KEY_SIZE),
-					 reinterpret_cast<unsigned char *>(ed25519_secret_key.data()),
-					 reinterpret_cast<const unsigned char *>(secret_key.data() + MLDSA_SEED_SIZE));
+	crypto_sign_ed25519_seed_keypair(std::span{public_key}.last<sizeof(Ed25519PublicKey)>(),
+					 ed25519_secret_key,
+					 secret_key.last<sizeof(Ed25519Seed)>());
 }
 
 MlDsa44Ed25519Key::MlDsa44Ed25519Key(std::span<const std::byte, PUBLIC_KEY_SIZE> _public_key)
@@ -251,10 +248,9 @@ MlDsa44Ed25519Key::Verify(std::span<const std::byte> message,
 
 	return MlDsaVerify(*mldsa_key, m_prime,
 			   signature.first<MLDSA_SIGNATURE_SIZE>()) &&
-		crypto_sign_ed25519_verify_detached(reinterpret_cast<const unsigned char *>(signature.data() + MLDSA_SIGNATURE_SIZE),
-						    reinterpret_cast<const unsigned char *>(m_prime.data()),
-						    m_prime.size(),
-						    reinterpret_cast<const unsigned char *>(public_key.data() + MLDSA_PUBLIC_KEY_SIZE)) == 0;
+		crypto_sign_ed25519_verify_detached(signature.last<sizeof(Ed25519Signature)>(),
+						    m_prime,
+						    std::span{public_key}.last<sizeof(Ed25519PublicKey)>()) == 0;
 }
 
 void
@@ -272,9 +268,8 @@ MlDsa44Ed25519Key::Sign(SSH::Serializer &s, std::span<const std::byte> src,
 
 	MlDsaSign(sig.first<MLDSA_SIGNATURE_SIZE>(), *mldsa_key, m_prime);
 
-	crypto_sign_ed25519_detached(reinterpret_cast<unsigned char *>(sig.data() + MLDSA_SIGNATURE_SIZE), nullptr,
-				     reinterpret_cast<const unsigned char *>(m_prime.data()), m_prime.size(),
-				     reinterpret_cast<const unsigned char *>(ed25519_secret_key.data()));
+	crypto_sign_ed25519_detached(sig.last<sizeof(Ed25519Signature)>(),
+				     m_prime, ed25519_secret_key);
 
 	s.CommitWriteN(SIGNATURE_SIZE);
 }

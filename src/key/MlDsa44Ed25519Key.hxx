@@ -6,6 +6,7 @@
 
 #include "Key.hxx"
 #include "lib/openssl/UniqueEVP.hxx"
+#include "lib/sodium/SignEd25519Types.hxx"
 
 #include <array>
 
@@ -25,16 +26,16 @@ public:
 	 * The ML-DSA-44 public key followed by the Ed25519 public
 	 * key.
 	 */
-	static constexpr std::size_t PUBLIC_KEY_SIZE = MLDSA_PUBLIC_KEY_SIZE + 32;
+	static constexpr std::size_t PUBLIC_KEY_SIZE = MLDSA_PUBLIC_KEY_SIZE + sizeof(Ed25519PublicKey);
 
 	/**
 	 * The ML-DSA-44 seed followed by the Ed25519 seed.
 	 */
-	static constexpr std::size_t SECRET_KEY_SIZE = MLDSA_SEED_SIZE + 32;
+	static constexpr std::size_t SECRET_KEY_SIZE = MLDSA_SEED_SIZE + sizeof(Ed25519Seed);
 
 private:
 	std::array<std::byte, PUBLIC_KEY_SIZE> public_key;
-	std::array<std::byte, 64> ed25519_secret_key;
+	Ed25519SecretKey ed25519_secret_key;
 
 	UniqueEVP_PKEY mldsa_key;
 
