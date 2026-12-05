@@ -37,6 +37,10 @@ struct ECDSACurve {
 
 extern const ECDSACurve ecdsa_nistp256;
 
+#ifdef HAVE_LIBMD
+extern const ECDSACurve ecdsa_nistp384;
+#endif
+
 /**
  * Look up a curve by its SSH key type.
  *

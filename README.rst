@@ -24,7 +24,7 @@ Optional dependencies:
 - `systemd <https://www.freedesktop.org/wiki/Software/systemd/>`__
 - `OpenSSL 3.5 <https://www.openssl.org/>`__ for ECDSA, RSA, ML-DSA support
 - `libmd <https://www.hadrons.org/software/libmd/>`__ for SHA2-384
-  digest support
+  digest support (needed for ``ecdsa-sha2-nistp384``)
 - `libcap2 <https://sites.google.com/site/fullycapable/>`__ for
   dropping unnecessary Linux capabilities
 - `libseccomp <https://github.com/seccomp/libseccomp>`__ for system

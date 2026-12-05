@@ -2,6 +2,7 @@ cm4all-lukko (0.76) unstable; urgency=low
 
   * build: require OpenSSL 3.5
   * key: support ssh-mldsa44-ed25519
+  * key: support ecdsa-sha2-nistp384
 
  --   
 

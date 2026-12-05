@@ -25,11 +25,27 @@ constinit const ECDSACurve ecdsa_nistp256{
 	DigestAlgorithm::SHA256,
 };
 
+#ifdef HAVE_LIBMD
+
+constinit const ECDSACurve ecdsa_nistp384{
+	"ecdsa-sha2-nistp384"sv,
+	"nistp384"sv,
+	"P-384"sv,
+	NID_secp384r1,
+	DigestAlgorithm::SHA384,
+};
+
+#endif // HAVE_LIBMD
+
 const ECDSACurve *
 FindECDSACurve(std::string_view type) noexcept
 {
 	if (type == ecdsa_nistp256.type)
 		return &ecdsa_nistp256;
+#ifdef HAVE_LIBMD
+	else if (type == ecdsa_nistp384.type)
+		return &ecdsa_nistp384;
+#endif
 	else
 		return nullptr;
 }
