@@ -83,7 +83,7 @@ TEST(RSAKey, TestKey)
 TEST(ECDSAKey, TestKey)
 {
 	const ScopeFbPoolInit fb_pool_init;
-	const ECDSAKey key{ECDSAKey::Generate{}};
+	const ECDSAKey key{ECDSAKey::Generate{}, ecdsa_nistp256};
 	TestKey(key);
 }
 

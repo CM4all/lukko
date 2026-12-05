@@ -14,8 +14,6 @@
 
 #include <sodium/utils.h>
 
-using std::string_view_literals::operator""sv;
-
 static void
 SignDigestOpenSSL(SSH::Serializer &s,
 		  EVP_PKEY_CTX &ctx, std::span<const std::byte> digest)
@@ -87,6 +85,7 @@ SignGeneric(SSH::Serializer &s,
 void
 SignECDSA(SSH::Serializer &s,
 	  EVP_PKEY &key, DigestAlgorithm hash_alg,
+	  std::string_view signature_type,
 	  std::span<const std::byte> src)
 {
 	/* write the raw signature to the serializer, convert to
@@ -107,7 +106,6 @@ SignECDSA(SSH::Serializer &s,
 
 	/* now serialize in SSH format */
 
-	constexpr auto signature_type = "ecdsa-sha2-nistp256"sv; // TODO
 	s.WriteString(signature_type);
 
 	const auto bn_length = s.PrepareLength();

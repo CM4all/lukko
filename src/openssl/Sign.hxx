@@ -23,4 +23,5 @@ SignGeneric(SSH::Serializer &s,
 void
 SignECDSA(SSH::Serializer &s,
 	  EVP_PKEY &key, DigestAlgorithm hash_alg,
+	  std::string_view signature_type,
 	  std::span<const std::byte> src);

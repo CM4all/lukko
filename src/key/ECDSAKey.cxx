@@ -10,45 +10,56 @@
 #include "openssl/Verify.hxx"
 #include "lib/openssl/Key.hxx"
 
+#include <openssl/obj_mac.h>
+
+#include <cassert>
+#include <stdexcept>
+
 using std::string_view_literals::operator""sv;
 
-ECDSAKey::ECDSAKey(Generate)
-	:key(GenerateEcKey())
+constinit const ECDSACurve ecdsa_nistp256{
+	"ecdsa-sha2-nistp256"sv,
+	"nistp256"sv,
+	"P-256"sv,
+	NID_X9_62_prime256v1,
+	DigestAlgorithm::SHA256,
+};
+
+const ECDSACurve *
+FindECDSACurve(std::string_view type) noexcept
+{
+	if (type == ecdsa_nistp256.type)
+		return &ecdsa_nistp256;
+	else
+		return nullptr;
+}
+
+ECDSAKey::ECDSAKey(Generate, const ECDSACurve &_curve)
+	:curve(_curve), key(GenerateEcKey(curve.nid))
 {
 }
 
 std::string_view
 ECDSAKey::GetType() const noexcept
 {
-	return "ecdsa-sha2-nistp256"sv;
+	return curve.type;
 }
 
 std::string_view
 ECDSAKey::GetAlgorithms() const noexcept
 {
-	return "ecdsa-sha2-nistp256"sv;
+	return curve.type;
 }
 
 void
 ECDSAKey::SerializePublic(SSH::Serializer &s) const
 {
-	constexpr auto ecdsa_curve_id = "nistp256"sv;
-
 	s.WriteString(GetType());
-	s.WriteString(ecdsa_curve_id);
+	s.WriteString(curve.identifier);
 
 	const auto key_length = s.PrepareLength();
 	SerializePublicKey(s, *key);
 	s.CommitLength(key_length);
-}
-
-static DigestAlgorithm
-GetDigestAlgorithmECDSA(std::string_view algorithm)
-{
-	if (algorithm == "ecdsa-sha2-nistp256"sv)
-		return DigestAlgorithm::SHA256;
-	else
-		throw std::invalid_argument{"Unsupported algorithm"};
 }
 
 bool
@@ -57,15 +68,18 @@ ECDSAKey::Verify(std::span<const std::byte> message,
 {
 	SSH::Deserializer d{signature};
 	const auto algorithm = d.ReadString();
+	if (algorithm != curve.type)
+		throw std::invalid_argument{"Wrong algorithm"};
 
 	signature = d.ReadLengthEncoded();
-	return VerifyECDSA(*key, GetDigestAlgorithmECDSA(algorithm),
-			   message, signature);
+	return VerifyECDSA(*key, curve.digest, message, signature);
 }
 
 void
 ECDSAKey::Sign(SSH::Serializer &s, std::span<const std::byte> src,
-	       std::string_view algorithm) const
+	       [[maybe_unused]] std::string_view algorithm) const
 {
-	SignECDSA(s, *key, GetDigestAlgorithmECDSA(algorithm), src);
+	assert(algorithm == curve.type);
+
+	SignECDSA(s, *key, curve.digest, curve.type, src);
 }

@@ -72,17 +72,14 @@ ParseSSHAgentKey(SSH::Deserializer &d)
 		const auto q = d.ReadLengthEncoded();
 
 		return std::make_unique<RSAKey>(DeserializeRSA(n, e, d_, iqmp, p, q));
-	} else if (key_type == "ecdsa-sha2-nistp256"sv) {
-		const auto ecdsa_curve_name = d.ReadString();
-		if (ecdsa_curve_name != "nistp256"sv)
-			throw std::invalid_argument{"Unsupported ECDSA curve"};
-
-		constexpr std::string_view curve_name = "P-256"sv;
+	} else if (const auto *curve = FindECDSACurve(key_type)) {
+		if (d.ReadString() != curve->identifier)
+			throw std::invalid_argument{"Wrong ECDSA curve"};
 
 		const auto q = d.ReadLengthEncoded();
 		const auto d_ = d.ReadLengthEncoded();
 
-		return std::make_unique<ECDSAKey>(DeserializeEC(curve_name, q, d_));
+		return std::make_unique<ECDSAKey>(*curve, DeserializeEC(curve->group_name, q, d_));
 	} else if (key_type == "ssh-mldsa44-ed25519"sv) {
 		// the public key is derived from the secret key
 		d.ReadLengthEncoded();
@@ -169,16 +166,13 @@ try {
 		const auto n = d.ReadLengthEncoded();
 
 		return std::make_unique<RSAKey>(DeserializeRSAPublic(e, n));
-	} else if (algorithm == "ecdsa-sha2-nistp256"sv) {
-		const auto ecdsa_curve_name = d.ReadString();
-		if (ecdsa_curve_name != "nistp256"sv)
-			throw std::invalid_argument{"Unsupported ECDSA curve"};
-
-		constexpr std::string_view curve_name = "P-256"sv;
+	} else if (const auto *curve = FindECDSACurve(algorithm)) {
+		if (d.ReadString() != curve->identifier)
+			throw std::invalid_argument{"Wrong ECDSA curve"};
 
 		const auto q = d.ReadLengthEncoded();
 
-		return std::make_unique<ECDSAKey>(DeserializeECPublic(curve_name, q));
+		return std::make_unique<ECDSAKey>(*curve, DeserializeECPublic(curve->group_name, q));
 	} else if (algorithm == "ssh-mldsa44-ed25519"sv) {
 		const auto public_key = d.ReadLengthEncoded();
 		if (public_key.size() != MlDsa44Ed25519Key::PUBLIC_KEY_SIZE)
