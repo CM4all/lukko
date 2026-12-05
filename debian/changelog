@@ -4,7 +4,7 @@ cm4all-lukko (0.76) unstable; urgency=low
   * key: support ssh-mldsa44-ed25519
   * key: support ecdsa-sha2-nistp384
 
- --   
+ -- Max Kellermann <max.kellermann@ionos.com>  Sat, 05 Dec 2026 11:29:01 +0100
 
 cm4all-lukko (0.75) unstable; urgency=low
 
