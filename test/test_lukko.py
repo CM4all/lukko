@@ -67,9 +67,11 @@ def test_openssh_client(user: str, address: str, port: int) -> None:
 
     host_key_algorithms = ['ssh-ed25519', 'ecdsa-sha2-nistp256', 'rsa-sha2-256', 'rsa-sha2-512', 'ssh-rsa']
 
-    # requires OpenSSH 10.6
-    if 'ssh-mldsa44-ed25519' in subprocess.check_output([ssh, '-Q', 'HostKeyAlgorithms'], text=True).split():
-        host_key_algorithms.append('ssh-mldsa44-ed25519')
+    # requires OpenSSH 10.6 (or newer for ssh-mldsa87-p384)
+    supported_host_key_algorithms = subprocess.check_output([ssh, '-Q', 'HostKeyAlgorithms'], text=True).split()
+    for a in ('ssh-mldsa44-ed25519', 'ssh-mldsa87-p384'):
+        if a in supported_host_key_algorithms:
+            host_key_algorithms.append(a)
 
     # test all combinations of kex, host key algorithm, cipher
     options2 = dict(options)
