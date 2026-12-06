@@ -8,6 +8,7 @@ ssh_openssl = static_library(
   'DeserializeBN.cxx',
   'DeserializeEC.cxx',
   'DeserializeRSA.cxx',
+  'MlDsa.cxx',
   'SerializeBN.cxx',
   'SerializeEVP.cxx',
   'Sign.cxx',

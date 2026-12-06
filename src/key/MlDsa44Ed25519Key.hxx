@@ -5,6 +5,7 @@
 #pragma once
 
 #include "Key.hxx"
+#include "openssl/MlDsa.hxx"
 #include "lib/openssl/UniqueEVP.hxx"
 #include "lib/sodium/SignEd25519Types.hxx"
 
@@ -19,7 +20,6 @@
  */
 class MlDsa44Ed25519Key final : public SecretKey {
 public:
-	static constexpr std::size_t MLDSA_SEED_SIZE = 32;
 	static constexpr std::size_t MLDSA_PUBLIC_KEY_SIZE = 1312;
 
 	/**
