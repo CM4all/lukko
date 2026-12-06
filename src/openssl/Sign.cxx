@@ -83,10 +83,9 @@ SignGeneric(SSH::Serializer &s,
 }
 
 void
-SignECDSA(SSH::Serializer &s,
-	  EVP_PKEY &key, DigestAlgorithm hash_alg,
-	  std::string_view signature_type,
-	  std::span<const std::byte> src)
+SignECDSARaw(SSH::Serializer &s,
+	     EVP_PKEY &key, DigestAlgorithm hash_alg,
+	     std::span<const std::byte> src)
 {
 	/* write the raw signature to the serializer, convert to
 	   ECDSA_SIG (and rewind so we can serialize it again, but
@@ -106,14 +105,23 @@ SignECDSA(SSH::Serializer &s,
 
 	/* now serialize in SSH format */
 
-	s.WriteString(signature_type);
-
-	const auto bn_length = s.PrepareLength();
 	const auto r_length = s.PrepareLength();
 	Serialize(s, *sig_r);
 	s.CommitLength(r_length);
 	const auto s_length = s.PrepareLength();
 	Serialize(s, *sig_s);
 	s.CommitLength(s_length);
+}
+
+void
+SignECDSA(SSH::Serializer &s,
+	  EVP_PKEY &key, DigestAlgorithm hash_alg,
+	  std::string_view signature_type,
+	  std::span<const std::byte> src)
+{
+	s.WriteString(signature_type);
+
+	const auto bn_length = s.PrepareLength();
+	SignECDSARaw(s, key, hash_alg, src);
 	s.CommitLength(bn_length);
 }
