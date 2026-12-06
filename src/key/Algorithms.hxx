@@ -17,5 +17,8 @@ constexpr std::string_view all_public_key_algorithms =
 #endif
 	",rsa-sha2-256,rsa-sha2-512,ssh-rsa"
 	",ssh-mldsa44-ed25519"
+#ifdef HAVE_LIBMD
+	",ssh-mldsa87-p384"
+#endif
 #endif // HAVE_OPENSSL
 	;

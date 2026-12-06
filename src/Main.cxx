@@ -81,6 +81,9 @@ LoadHostKeys(const std::filesystem::path &config_directory)
 		"host_ecdsa_key"sv,
 		"host_rsa_key"sv,
 		"host_mldsa44_ed25519_key"sv,
+#ifdef HAVE_LIBMD
+		"host_mldsa87_p384_key"sv,
+#endif
 #endif
 	};
 

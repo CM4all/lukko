@@ -7,6 +7,10 @@ if ssh_openssl_dep.found()
     'Composite.cxx',
     'MlDsa44Ed25519Key.cxx',
   ]
+
+  if libmd.found()
+    key_sources += 'MlDsa87P384Key.cxx'
+  endif
 endif
 
 libkey = static_library(

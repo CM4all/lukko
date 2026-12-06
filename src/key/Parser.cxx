@@ -19,9 +19,39 @@
 #include "openssl/DeserializeEC.hxx"
 #include "openssl/DeserializeRSA.hxx"
 #include "lib/openssl/Error.hxx"
+
+#ifdef HAVE_LIBMD
+#include "key/MlDsa87P384Key.hxx"
+#endif
 #endif
 
 using std::string_view_literals::operator""sv;
+
+#if defined(HAVE_OPENSSL) && defined(HAVE_LIBMD)
+
+struct MlDsa87P384PublicKey {
+	std::span<const std::byte, MlDsa87P384Key::MLDSA_PUBLIC_KEY_SIZE> mldsa;
+
+	/**
+	 * The encoded ECDSA P-384 point.
+	 */
+	std::span<const std::byte> q;
+};
+
+static MlDsa87P384PublicKey
+ParseMlDsa87P384PublicKey(std::span<const std::byte> src)
+{
+	if (src.size() < MlDsa87P384Key::MLDSA_PUBLIC_KEY_SIZE)
+		throw std::invalid_argument{"Malformed mldsa87-p384 key"};
+
+	SSH::Deserializer d{src.subspan(MlDsa87P384Key::MLDSA_PUBLIC_KEY_SIZE)};
+	const auto q = d.ReadLengthEncoded();
+	d.ExpectEnd();
+
+	return {src.first<MlDsa87P384Key::MLDSA_PUBLIC_KEY_SIZE>(), q};
+}
+
+#endif
 
 static constexpr auto openssh_key_v1_magic = "openssh-key-v1\0"sv;
 static constexpr auto begin_openssh_private_key = "-----BEGIN OPENSSH PRIVATE KEY-----"sv;
@@ -89,6 +119,22 @@ ParseSSHAgentKey(SSH::Deserializer &d)
 			throw std::invalid_argument{"Malformed mldsa44-ed25519 key"};
 
 		return std::make_unique<MlDsa44Ed25519Key>(secret_key.first<MlDsa44Ed25519Key::SECRET_KEY_SIZE>());
+#ifdef HAVE_LIBMD
+	} else if (key_type == "ssh-mldsa87-p384"sv) {
+		// the ML-DSA public key is derived from the seed
+		const auto q = ParseMlDsa87P384PublicKey(d.ReadLengthEncoded()).q;
+
+		const auto secret_key = d.ReadLengthEncoded();
+		if (secret_key.size() < MLDSA_SEED_SIZE)
+			throw std::invalid_argument{"Malformed mldsa87-p384 key"};
+
+		SSH::Deserializer sd{secret_key.subspan(MLDSA_SEED_SIZE)};
+		const auto d_ = sd.ReadLengthEncoded();
+		sd.ExpectEnd();
+
+		return std::make_unique<MlDsa87P384Key>(secret_key.first<MLDSA_SEED_SIZE>(),
+							DeserializeEC(ecdsa_nistp384.group_name, q, d_));
+#endif // HAVE_LIBMD
 #endif // HAVE_OPENSSL
 	} else
 		throw std::invalid_argument{"Unsupported key type"};
@@ -179,6 +225,13 @@ try {
 			throw std::invalid_argument{"Malformed mldsa44-ed25519 key"};
 
 		return std::make_unique<MlDsa44Ed25519Key>(public_key.first<MlDsa44Ed25519Key::PUBLIC_KEY_SIZE>());
+#ifdef HAVE_LIBMD
+	} else if (algorithm == "ssh-mldsa87-p384"sv) {
+		const auto public_key = ParseMlDsa87P384PublicKey(d.ReadLengthEncoded());
+		return std::make_unique<MlDsa87P384Key>(public_key.mldsa,
+							DeserializeECPublic(ecdsa_nistp384.group_name,
+									    public_key.q));
+#endif // HAVE_LIBMD
 #endif // HAVE_OPENSSL
 	} else
 		throw std::invalid_argument{"Unsupported key algorithm"};
