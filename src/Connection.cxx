@@ -1243,6 +1243,9 @@ Connection::OnUserAuthRequest(AllocatedArray<std::byte> payload)
 	    !proxy_to.IsNull()) {
 		LogFmt("Proxy to {}\n", proxy_to);
 
+		/* no rekeying until the ProxyHandlers exist */
+		RefuseRekey();
+
 		auto s = co_await CoConnectSocket(GetEventLoop(), proxy_to, std::chrono::seconds{10});
 
 		OutgoingConnectionHandler &handler = *this;
@@ -1520,6 +1523,7 @@ Connection::OnOutgoingUserauthSuccess()
 	if (!authenticated_hostbased)
 		SendAuthorizedKeyOptions();
 
+	AllowRekey();
 	proxy_handlers = std::make_unique<ProxyHandlers>(*this, *outgoing);
 
 	SendPacket(SSH::PacketSerializer{SSH::MessageNumber::USERAUTH_SUCCESS});

@@ -4,6 +4,7 @@ cm4all-lukko (0.77) unstable; urgency=low
   * spawn: apply socket domain whitelist to socketpair()
   * proxy: fix stall after backpressure
   * proxy: fix missing backpressure after early rekeying
+  * proxy: refuse rekeying before the proxy connection is established
 
  --   
 
