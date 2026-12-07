@@ -400,6 +400,10 @@ LukkoConfigParser::ParseLine2(FileLineParser &line)
 	if (StringIsEqual(word, "listener")) {
 		line.ExpectSymbolAndEol('{');
 		SetChild(std::make_unique<Listener>(config));
+	} else if (StringIsEqual(word, "target_host")) {
+		const char *name = line.ExpectValue();
+		line.ExpectSymbolAndEol('{');
+		SetChild(std::make_unique<TargetHost>(config, name));
 	} else if (StringIsEqual(word, "zeroconf_cluster")) {
 #ifdef HAVE_AVAHI
 		const char *name = line.ExpectValue();
