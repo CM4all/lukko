@@ -18,9 +18,7 @@ public:
 	explicit ProxyConnectionHandler(SSH::Connection &_source,
 					SSH::Connection &_target) noexcept;
 
-	void SetOther(ProxyConnectionHandler &_other) noexcept {
-		other = &_other;
-	}
+	void SetOther(ProxyConnectionHandler &_other) noexcept;
 
 private:
 	void OnOtherWriteBlocked() noexcept;

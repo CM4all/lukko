@@ -15,6 +15,17 @@ ProxyConnectionHandler::ProxyConnectionHandler(SSH::Connection &_source,
 	_source.AddHandler(*this);
 }
 
+void
+ProxyConnectionHandler::SetOther(ProxyConnectionHandler &_other) noexcept
+{
+	other = &_other;
+
+	/* the OnWriteBlocked() call may have happened before this
+	   handler was registered */
+	if (target.IsWriteBlocked())
+		source.BlockRead();
+}
+
 inline void
 ProxyConnectionHandler::OnOtherWriteBlocked() noexcept
 {
