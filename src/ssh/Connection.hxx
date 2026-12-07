@@ -291,7 +291,6 @@ public:
 	 */
 	void BlockRead() noexcept {
 		read_blocked = true;
-		input_ready = false;
 	}
 
 	/**
