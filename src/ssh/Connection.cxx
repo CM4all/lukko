@@ -509,6 +509,9 @@ Connection::HandleKexInit(std::span<const std::byte> payload)
 		   KEX is expensive (host key signature) */
 		throw ProtocolError{"KEXINIT before authentication"sv};
 
+	if (!initial_kex && rekey_refused)
+		throw ProtocolError{"KEXINIT not allowed now"sv};
+
 	const auto p = ParseKexInit(payload);
 
 	kex_flags.kexinit_received = true;

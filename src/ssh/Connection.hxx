@@ -102,6 +102,12 @@ class Connection : BufferedSocketHandler, InputHandler
 	bool authenticated = false;
 
 	/**
+	 * If true, then KEXINIT from the peer is refused (see
+	 * RefuseRekey()).
+	 */
+	bool rekey_refused = false;
+
+	/**
 	 * Did the peer announce "ext-info-c" or "ext-info-s"?
 	 */
 	bool peer_wants_ext_info = false;
@@ -314,6 +320,20 @@ protected:
 	 * Mark this connection as "authenticated".
 	 */
 	void SetAuthenticated() noexcept;
+
+	/**
+	 * Refuse key re-exchange initiated by the peer until
+	 * AllowRekey() is called.
+	 */
+	void RefuseRekey() noexcept {
+		assert(!rekey_refused);
+		rekey_refused = true;
+	}
+
+	void AllowRekey() noexcept {
+		assert(rekey_refused);
+		rekey_refused = false;
+	}
 
 	/**
 	 * Add a serialized (but unencrypted) packet to the send
