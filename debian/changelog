@@ -1,6 +1,7 @@
 cm4all-lukko (0.77) unstable; urgency=low
 
   * key: support ssh-mldsa87-p384
+  * spawn: apply socket domain whitelist to socketpair()
 
  --   
 
