@@ -5,6 +5,10 @@ project('CM4all Lukko', 'cpp', version: '0.77',
     'warning_level=3',
 
     'fmt:cpp_std=c++23',
+
+    # Not interested in compiler warnings from subprojects.
+    'openssl:werror=false',
+    'openssl:warning_level=0',
   ],
 )
 
