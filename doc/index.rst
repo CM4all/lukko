@@ -30,6 +30,22 @@ The following top-level settings are recognized:
   compaction/migration.
 
 
+Host Keys
+---------
+
+Lukko loads its host keys from the configuration directory
+(e.g. :file:`/etc/cm4all/lukko/host_ed25519_key`).  They can be
+generated with :program:`ssh-keygen` or with
+:program:`cm4all-lukko-keygen` (Debian package
+``cm4all-lukko-keygen``)::
+
+  cm4all-lukko-keygen -t ed25519 -f /etc/cm4all/lukko/host_ed25519_key
+
+This writes the secret key and the public key (with suffix
+:file:`.pub`).  Supported key types are ``ed25519``, ``ed448``,
+``ecdsa`` (P-256), ``rsa``, ``mldsa44-ed25519`` and ``mldsa87-p384``.
+
+
 Listener
 --------
 

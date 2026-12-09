@@ -8,6 +8,7 @@ cm4all-lukko (0.77) unstable; urgency=low
   * proxy: refuse rekeying before the proxy connection is established
   * key: support ssh-ed448
   * kex: support curve448-sha512
+  * keygen: new program cm4all-lukko-keygen
 
  --   
 

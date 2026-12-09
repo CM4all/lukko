@@ -301,6 +301,20 @@ executable(
   install_dir: 'sbin',
 )
 
+executable(
+  'cm4all-lukko-keygen',
+  'src/Gen.cxx',
+  include_directories: inc,
+  dependencies: [
+    key_dep,
+    ssh_dep,
+    memory_dep,
+    io_dep,
+    fmt_dep,
+  ],
+  install: true,
+)
+
 subdir('doc')
 
 if get_option('test')

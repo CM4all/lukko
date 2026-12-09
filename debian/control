@@ -34,6 +34,14 @@ Suggests: cm4all-spawn-accessory
 Description: SSH server
  Lukko is a SSH server.
 
+Package: cm4all-lukko-keygen
+Architecture: any
+Depends: ${misc:Depends}, ${shlibs:Depends}
+Description: SSH server, key generator
+ Lukko is a SSH server.
+ .
+ This package contains a program which generates SSH keys.
+
 Package: cm4all-lukko-doc
 Section: doc
 Architecture: all
