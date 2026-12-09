@@ -3,6 +3,7 @@
 // author: Max Kellermann <max.kellermann@ionos.com>
 
 #include "Parser.hxx"
+#include "OpenSSHPrivateKey.hxx"
 #include "Ed25519Key.hxx"
 #include "ssh/Deserializer.hxx"
 #include "lib/sodium/Base64Alloc.hxx"
@@ -56,10 +57,6 @@ ParseMlDsa87P384PublicKey(std::span<const std::byte> src)
 }
 
 #endif
-
-static constexpr auto openssh_key_v1_magic = "openssh-key-v1\0"sv;
-static constexpr auto begin_openssh_private_key = "-----BEGIN OPENSSH PRIVATE KEY-----"sv;
-static constexpr auto end_openssh_private_key = "-----END OPENSSH PRIVATE KEY-----"sv;
 
 [[gnu::pure]]
 static bool
