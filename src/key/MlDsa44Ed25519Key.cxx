@@ -121,3 +121,15 @@ MlDsa44Ed25519Key::Sign(SSH::Serializer &s, std::span<const std::byte> src,
 
 	s.CommitWriteN(SIGNATURE_SIZE);
 }
+
+void
+MlDsa44Ed25519Key::SerializeSecret(SSH::Serializer &s) const
+{
+	SerializePublic(s);
+
+	s.WriteU32(SECRET_KEY_SIZE);
+	GetMlDsaSeed(s.WriteN<MLDSA_SEED_SIZE>(), *mldsa_key);
+
+	// the libsodium Ed25519 secret key begins with the seed
+	s.WriteN(std::span{ed25519_secret_key}.first<sizeof(Ed25519Seed)>());
+}

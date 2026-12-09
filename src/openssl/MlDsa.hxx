@@ -46,6 +46,14 @@ void
 GetMlDsaPublicKey(std::span<std::byte> dest, const EVP_PKEY &key);
 
 /**
+ * Copy the seed to the given buffer.
+ *
+ * Throws on error.
+ */
+void
+GetMlDsaSeed(std::span<std::byte, MLDSA_SEED_SIZE> dest, const EVP_PKEY &key);
+
+/**
  * Create a (pure) ML-DSA signature.  The buffer must have exactly
  * the signature size.
  *

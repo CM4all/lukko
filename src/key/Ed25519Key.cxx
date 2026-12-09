@@ -82,3 +82,10 @@ Ed25519Key::Sign(SSH::Serializer &s, std::span<const std::byte> src,
 	crypto_sign_ed25519_detached(s.WriteN<sizeof(Ed25519Signature)>(),
 				     src, secret_key);
 }
+
+void
+Ed25519Key::SerializeSecret(SSH::Serializer &s) const
+{
+	SerializePublic(s);
+	s.WriteLengthEncoded(secret_key);
+}

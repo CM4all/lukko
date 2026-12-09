@@ -3,8 +3,10 @@
 // author: Max Kellermann <max.kellermann@ionos.com>
 
 #include "SerializeEVP.hxx"
+#include "SerializeBN.hxx"
 #include "ssh/Serializer.hxx"
 #include "lib/openssl/Error.hxx"
+#include "lib/openssl/EvpParam.hxx"
 
 #include <openssl/core_names.h>
 
@@ -30,4 +32,12 @@ void
 SerializePublicKey(SSH::Serializer &s, const EVP_PKEY &key)
 {
 	SerializeOctetStringParam(s, key, OSSL_PKEY_PARAM_PUB_KEY);
+}
+
+void
+SerializeBNParam(SSH::Serializer &s, const EVP_PKEY &key, const char *name)
+{
+	const auto length = s.PrepareLength();
+	Serialize(s, *GetBNParam<true>(key, name));
+	s.CommitLength(length);
 }

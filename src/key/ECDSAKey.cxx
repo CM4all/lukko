@@ -10,6 +10,7 @@
 #include "openssl/Verify.hxx"
 #include "lib/openssl/Key.hxx"
 
+#include <openssl/core_names.h> // for OSSL_PKEY_PARAM_PRIV_KEY
 #include <openssl/obj_mac.h>
 
 #include <cassert>
@@ -98,4 +99,11 @@ ECDSAKey::Sign(SSH::Serializer &s, std::span<const std::byte> src,
 	assert(algorithm == curve.type);
 
 	SignECDSA(s, *key, curve.digest, curve.type, src);
+}
+
+void
+ECDSAKey::SerializeSecret(SSH::Serializer &s) const
+{
+	SerializePublic(s);
+	SerializeBNParam(s, *key, OSSL_PKEY_PARAM_PRIV_KEY);
 }

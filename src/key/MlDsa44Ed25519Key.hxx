@@ -59,4 +59,5 @@ public:
 		    std::span<const std::byte> signature) const override;
 	void Sign(SSH::Serializer &s, std::span<const std::byte> src,
 		  std::string_view algorithm) const override;
+	void SerializeSecret(SSH::Serializer &s) const override;
 };

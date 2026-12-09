@@ -61,6 +61,18 @@ GetMlDsaPublicKey(std::span<std::byte> dest, const EVP_PKEY &key)
 	assert(length == dest.size());
 }
 
+void
+GetMlDsaSeed(std::span<std::byte, MLDSA_SEED_SIZE> dest, const EVP_PKEY &key)
+{
+	std::size_t length;
+	if (!EVP_PKEY_get_octet_string_param(&key, OSSL_PKEY_PARAM_ML_DSA_SEED,
+					     reinterpret_cast<unsigned char *>(dest.data()),
+					     dest.size(), &length))
+		throw SslError{"EVP_PKEY_get_octet_string_param() failed"};
+
+	assert(length == dest.size());
+}
+
 struct EvpSignatureDeleter {
 	void operator()(EVP_SIGNATURE *signature) noexcept {
 		EVP_SIGNATURE_free(signature);

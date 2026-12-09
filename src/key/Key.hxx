@@ -81,4 +81,13 @@ public:
 	 */
 	virtual void Sign(SSH::Serializer &s, std::span<const std::byte> src,
 			  std::string_view algorithm) const = 0;
+
+	/**
+	 * Serialize the key type and the secret key in the format
+	 * used by OpenSSH private key files and the SSH agent
+	 * protocol.
+	 *
+	 * @see https://datatracker.ietf.org/doc/html/draft-miller-ssh-agent-04
+	 */
+	virtual void SerializeSecret(SSH::Serializer &s) const = 0;
 };

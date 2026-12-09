@@ -12,6 +12,8 @@
 #include "openssl/Verify.hxx"
 #include "lib/openssl/Key.hxx"
 
+#include <openssl/core_names.h> // for OSSL_PKEY_PARAM_PRIV_KEY
+
 #include <algorithm>
 #include <cassert>
 #include <stdexcept>
@@ -110,4 +112,15 @@ MlDsa87P384Key::Sign(SSH::Serializer &s, std::span<const std::byte> src,
 		  composite_label);
 	SignECDSARaw(s, *ecdsa_key, DigestAlgorithm::SHA384, m_prime);
 	s.CommitLength(signature_length);
+}
+
+void
+MlDsa87P384Key::SerializeSecret(SSH::Serializer &s) const
+{
+	SerializePublic(s);
+
+	const auto secret_length = s.PrepareLength();
+	GetMlDsaSeed(s.WriteN<MLDSA_SEED_SIZE>(), *mldsa_key);
+	SerializeBNParam(s, *ecdsa_key, OSSL_PKEY_PARAM_PRIV_KEY);
+	s.CommitLength(secret_length);
 }

@@ -102,3 +102,14 @@ Ed448Key::Sign(SSH::Serializer &s, std::span<const std::byte> src,
 				 keypair, ToUint8(src), src.size(),
 				 0, nullptr, 0);
 }
+
+void
+Ed448Key::SerializeSecret(SSH::Serializer &s) const
+{
+	SerializePublic(s);
+
+	// like ssh-ed25519, the secret key is followed by the public key
+	s.WriteU32(SECRET_KEY_SIZE + PUBLIC_KEY_SIZE);
+	s.WriteN(std::as_bytes(std::span{keypair->privkey}));
+	s.WriteN(std::as_bytes(std::span{keypair->pubkey}));
+}

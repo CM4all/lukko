@@ -6,6 +6,7 @@
 #include "ssh/Serializer.hxx"
 #include "ssh/Deserializer.hxx"
 #include "openssl/SerializeBN.hxx"
+#include "openssl/SerializeEVP.hxx"
 #include "openssl/Sign.hxx"
 #include "openssl/Verify.hxx"
 #include "lib/openssl/Key.hxx"
@@ -78,4 +79,16 @@ RSAKey::Sign(SSH::Serializer &s, std::span<const std::byte> src,
 	     std::string_view algorithm) const
 {
 	SignGeneric(s, *key, GetDigestAlgorithmRSA(algorithm), algorithm, src);
+}
+
+void
+RSAKey::SerializeSecret(SSH::Serializer &s) const
+{
+	s.WriteString(GetType());
+	SerializeBNParam(s, *key, OSSL_PKEY_PARAM_RSA_N);
+	SerializeBNParam(s, *key, OSSL_PKEY_PARAM_RSA_E);
+	SerializeBNParam(s, *key, OSSL_PKEY_PARAM_RSA_D);
+	SerializeBNParam(s, *key, OSSL_PKEY_PARAM_RSA_COEFFICIENT1); // iqmp
+	SerializeBNParam(s, *key, OSSL_PKEY_PARAM_RSA_FACTOR1); // p
+	SerializeBNParam(s, *key, OSSL_PKEY_PARAM_RSA_FACTOR2); // q
 }
