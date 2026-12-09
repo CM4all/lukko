@@ -23,6 +23,7 @@ libkey = static_library(
   'List.cxx',
   'Ed25519Key.cxx',
   'Parser.cxx',
+  'Export.cxx',
   'LoadFile.cxx',
   'Options.cxx',
   'Set.cxx',
