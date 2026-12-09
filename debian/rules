@@ -7,6 +7,7 @@ MESON_OPTIONS = \
 	-Djson=enabled \
 	-Dzeroconf=enabled \
 	-Dopenssl=enabled \
+	-Dlibdecaf=enabled \
 	-Dlibmd=enabled \
 	-Dseccomp=enabled \
 	-Dcap=enabled \
