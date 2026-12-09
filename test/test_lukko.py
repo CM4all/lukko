@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import asyncio
 import os
 import sys
 import signal
@@ -7,6 +8,7 @@ import subprocess
 import time
 from typing import Mapping, Sequence
 
+import asyncssh
 import paramiko
 
 if len(sys.argv) != 2:
@@ -23,7 +25,7 @@ dropbear_client = '/usr/bin/dbclient'
 key_types = ('ed25519', 'ecdsa', 'rsa')
 
 # protect the client keys so `ssh` doesn't complain
-for key_type in key_types:
+for key_type in (*key_types, 'ed448'):
     os.chmod(os.path.join(config_directory, 'client', f'id_{key_type}'), 0o600)
 
 def ssh_options(options: Mapping[str, str]) -> Sequence[str]:
@@ -148,11 +150,44 @@ def test_ruby_net_ssh(user: str, address: str, port: int) -> None:
         timeout=10,
     )
 
+def test_asyncssh(user: str, address: str, port: int) -> None:
+    # AsyncSSH is the only client here which supports Ed448
+    with open(os.path.join(build_directory, 'config.h')) as f:
+        have_ed448 = '#define HAVE_LIBDECAF\n' in f.read()
+
+    client_keys = ['id_ed25519']
+    host_key_algorithms = ['ssh-ed25519']
+    kex_algorithms = ['curve25519-sha256']
+    if have_ed448:
+        client_keys.append('id_ed448')
+        host_key_algorithms.append('ssh-ed448')
+        kex_algorithms.append('curve448-sha512')
+
+    async def run(client_key: str, host_key_algorithm: str, kex: str) -> None:
+        async with asyncssh.connect(
+                address, port, username=user,
+                known_hosts=os.path.join(config_directory, 'client', 'known_hosts'),
+                client_keys=[os.path.join(config_directory, 'client', client_key)],
+                agent_path=None,
+                server_host_key_algs=[host_key_algorithm],
+                kex_algs=[kex],
+                # rekey a few times during the upload below
+                rekey_bytes=256 * 1024) as conn:
+            await conn.run('true', check=True)
+            result = await conn.run('wc -c', input=bytes(1000000), check=True, encoding=None)
+            assert result.stdout.strip() == b'1000000'
+
+    for client_key in client_keys:
+        for host_key_algorithm in host_key_algorithms:
+            for kex in kex_algorithms:
+                asyncio.run(asyncio.wait_for(run(client_key, host_key_algorithm, kex), 10))
+
 def run_tests(user: str, address: str, port: int) -> None:
     test_openssh_client(user, address, port)
     test_dropbear_client(user, address, port)
     test_paramiko(user, address, port)
     test_ruby_net_ssh(user, address, port)
+    test_asyncssh(user, address, port)
 
     # TODO:
     # - more sftp commands

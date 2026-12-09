@@ -35,6 +35,7 @@ jobs:
             openssh-client openssh-sftp-server \
             dropbear-bin \
             python3-paramiko \
+            python3-asyncssh \
             ruby-net-ssh \
             meson \
             ccache \
