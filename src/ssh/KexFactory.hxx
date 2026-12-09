@@ -20,6 +20,9 @@ static constexpr std::string_view all_server_kex_algorithms =
 	"mlkem768x25519-sha256,"
 #endif
 	"curve25519-sha256"
+#ifdef HAVE_LIBDECAF
+	",curve448-sha512"
+#endif
 #ifdef HAVE_OPENSSL
 	",ecdh-sha2-nistp256"
 #endif
@@ -30,6 +33,9 @@ static constexpr std::string_view all_client_kex_algorithms =
 	"mlkem768x25519-sha256,"
 #endif
 	"curve25519-sha256"
+#ifdef HAVE_LIBDECAF
+	",curve448-sha512"
+#endif
 #ifdef HAVE_OPENSSL
 	",ecdh-sha2-nistp256"
 #endif

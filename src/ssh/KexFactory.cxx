@@ -6,6 +6,10 @@
 #include "KexCurve25519.hxx"
 #include "util/IterableSplitString.hxx"
 
+#ifdef HAVE_LIBDECAF
+#include "KexCurve448.hxx"
+#endif
+
 #ifdef HAVE_OPENSSL
 #include "KexECDH.hxx"
 #endif
@@ -20,6 +24,10 @@ MakeKex(std::string_view algorithms, [[maybe_unused]] Role role)
 	for (const std::string_view a : IterableSplitString(algorithms, ','))
 		if (a == "curve25519-sha256"sv)
 			return std::make_unique<Curve25519Kex>();
+#ifdef HAVE_LIBDECAF
+		else if (a == "curve448-sha512"sv)
+			return std::make_unique<Curve448Kex>();
+#endif
 #ifdef HAVE_MLKEM768
 		else if (a == "mlkem768x25519-sha256"sv)
 			return std::make_unique<Mlkem768X25519Kex>(role);

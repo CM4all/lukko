@@ -6,6 +6,10 @@ if ssh_openssl_dep.found()
   ]
 endif
 
+if libdecaf.found()
+  libssh_sources += 'KexCurve448.cxx'
+endif
+
 libssh = static_library(
   'ssh',
   libssh_sources,
@@ -36,6 +40,7 @@ libssh = static_library(
     cipher_dep,
     key_dep,
     sodium_dep,
+    libdecaf,
     crypto_dep,
     event_net_dep,
     memory_dep,
