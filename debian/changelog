@@ -10,7 +10,7 @@ cm4all-lukko (0.77) unstable; urgency=low
   * kex: support curve448-sha512
   * keygen: new program cm4all-lukko-keygen
 
- --   
+ -- Max Kellermann <max.kellermann@ionos.com>  Wed, 09 Dec 2026 13:40:38 +0100
 
 cm4all-lukko (0.76) unstable; urgency=low
 
