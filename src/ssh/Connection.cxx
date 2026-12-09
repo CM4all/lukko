@@ -368,7 +368,7 @@ Connection::SendECDHKexInitReply(std::span<const std::byte> client_ephemeral_pub
 	const auto server_ephemeral_public_key = s.Since(server_ephemeral_public_key_mark);
 	s.CommitLength(server_ephemeral_public_key_length);
 
-	constexpr auto hash_alg = DigestAlgorithm::SHA256; // TODO
+	const auto hash_alg = kex_algorithm->GetHashAlgorithm();
 
 	const std::string_view client_version = peer_version;
 	auto server_version = IDENTIFICATION_STRING;
@@ -398,7 +398,7 @@ Connection::SendECDHKexInitReply(std::span<const std::byte> client_ephemeral_pub
 	SendPacket(std::move(s));
 
 	const bool initial_kex = kex_state.session_id.empty();
-	kex_state.DeriveKeys(hash, shared_secret_, role, initial_kex);
+	kex_state.DeriveKeys(hash_alg, hash, shared_secret_, role, initial_kex);
 	kex_algorithm.reset();
 }
 
@@ -695,7 +695,7 @@ Connection::HandleECDHKexInitReply(std::span<const std::byte> payload)
 	kex_algorithm->GenerateSharedSecret(p.server_ephemeral_public_key, shared_secret);
 	const auto shared_secret_ = shared_secret.Finish();
 
-	constexpr auto hash_alg = DigestAlgorithm::SHA256; // TODO
+	const auto hash_alg = kex_algorithm->GetHashAlgorithm();
 
 	auto client_version = IDENTIFICATION_STRING;
 	client_version.remove_suffix(2); // remove CR LF
@@ -733,7 +733,7 @@ Connection::HandleECDHKexInitReply(std::span<const std::byte> payload)
 		};
 
 	const bool initial_kex = kex_state.session_id.empty();
-	kex_state.DeriveKeys(hash, shared_secret_, role, initial_kex);
+	kex_state.DeriveKeys(hash_alg, hash, shared_secret_, role, initial_kex);
 	kex_algorithm.reset();
 
 	SendNewKeys();

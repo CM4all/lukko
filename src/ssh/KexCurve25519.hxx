@@ -20,6 +20,10 @@ public:
 	Curve25519Kex();
 	~Curve25519Kex() noexcept override;
 
+	DigestAlgorithm GetHashAlgorithm() const noexcept override {
+		return DigestAlgorithm::SHA256;
+	}
+
 	void SerializeEphemeralPublicKey(Serializer &s) const override;
 	void GenerateSharedSecret(std::span<const std::byte> client_ephemeral_public_key,
 				  Serializer &s) override;

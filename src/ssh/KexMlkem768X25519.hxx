@@ -51,6 +51,10 @@ public:
 	explicit Mlkem768X25519Kex(Role _role);
 	~Mlkem768X25519Kex() noexcept override;
 
+	DigestAlgorithm GetHashAlgorithm() const noexcept override {
+		return DigestAlgorithm::SHA256;
+	}
+
 	/**
 	 * On the server, this must be called after
 	 * GenerateSharedSecret().

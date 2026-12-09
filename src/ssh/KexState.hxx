@@ -29,9 +29,8 @@ struct KexState {
 
 	std::size_t we_need = 64; // TODO
 
-	static constexpr DigestAlgorithm hash_alg = DigestAlgorithm::SHA256; // TODO
-
-	void DeriveKeys(std::span<const std::byte> hash,
+	void DeriveKeys(DigestAlgorithm hash_alg,
+			std::span<const std::byte> hash,
 			std::span<const std::byte> shared_secret,
 			Role role,
 			bool kex_initial);
