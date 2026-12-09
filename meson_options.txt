@@ -1,6 +1,7 @@
 option('systemd', type: 'feature', description: 'systemd support (using libsystemd)')
 option('zeroconf', type: 'feature', description: 'Zeroconf support (using Avahi)')
 option('openssl', type: 'feature', description: 'Use OpenSSL (libcrypto)')
+option('libdecaf', type: 'feature', description: 'Use libdecaf for Ed448 support')
 option('libmd', type: 'feature', description: 'Use libmd for additional digest algorithms')
 option('json', type: 'feature', description: 'JSON support (using systemd-resolved)')
 option('seccomp', type: 'feature', description: 'seccomp support (using libseccomp)')

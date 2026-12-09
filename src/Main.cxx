@@ -77,6 +77,9 @@ LoadHostKeys(const std::filesystem::path &config_directory)
 
 	static constexpr std::string_view host_key_filenames[] = {
 		"host_ed25519_key"sv,
+#ifdef HAVE_LIBDECAF
+		"host_ed448_key"sv,
+#endif
 #ifdef HAVE_OPENSSL
 		"host_ecdsa_key"sv,
 		"host_rsa_key"sv,

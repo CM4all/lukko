@@ -10,6 +10,9 @@
 
 constexpr std::string_view all_public_key_algorithms =
 	"ssh-ed25519"
+#ifdef HAVE_LIBDECAF
+	",ssh-ed448"
+#endif
 #ifdef HAVE_OPENSSL
 	",ecdsa-sha2-nistp256"
 #ifdef HAVE_LIBMD

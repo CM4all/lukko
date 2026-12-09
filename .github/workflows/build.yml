@@ -46,6 +46,8 @@ jobs:
             libssl-dev \
             libsystemd-dev \
             libavahi-client-dev \
+            cmake \
+            libdecaf-dev \
             libmd-dev \
             libsodium-dev
 

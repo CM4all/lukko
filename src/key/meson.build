@@ -13,6 +13,10 @@ if ssh_openssl_dep.found()
   endif
 endif
 
+if libdecaf.found()
+  key_sources += 'Ed448Key.cxx'
+endif
+
 libkey = static_library(
   'key',
   key_sources,
@@ -27,6 +31,7 @@ libkey = static_library(
   include_directories: inc,
   dependencies: [
     ssh_openssl_dep,
+    libdecaf,
     digest_dep,
     system_dep,
     io_dep,
@@ -36,5 +41,6 @@ libkey = static_library(
 key_dep = declare_dependency(
   link_with: libkey,
   dependencies: [
+    libdecaf,
   ],
 )

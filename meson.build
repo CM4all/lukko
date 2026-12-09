@@ -115,6 +115,9 @@ add_project_arguments(compiler.get_supported_arguments(test_cxxflags), language:
 
 libsystemd = dependency('libsystemd', required: get_option('systemd'))
 libmd = dependency('libmd', required: get_option('libmd'))
+libdecaf = dependency('Decaf', method: 'cmake', modules: ['decaf'],
+                      include_type: 'system',
+                      required: get_option('libdecaf'))
 
 inc = include_directories('.', 'src', 'libcommon/src')
 
@@ -221,6 +224,7 @@ conf.set('HAVE_LIBCAP', cap_dep.found())
 conf.set('HAVE_AVAHI', avahi_dep.found())
 conf.set('HAVE_OPENSSL', crypto_dep.found())
 conf.set('HAVE_LIBMD', libmd.found())
+conf.set('HAVE_LIBDECAF', libdecaf.found())
 conf.set('HAVE_NLOHMANN_JSON', nlohmann_json_dep.found())
 conf.set('ENABLE_TRANSLATION', get_option('translation'))
 conf.set('ENABLE_CONTROL', get_option('control'))

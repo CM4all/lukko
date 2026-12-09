@@ -12,6 +12,10 @@
 #include "util/StringStrip.hxx"
 #include "config.h"
 
+#ifdef HAVE_LIBDECAF
+#include "Ed448Key.hxx"
+#endif
+
 #ifdef HAVE_OPENSSL
 #include "key/RSAKey.hxx"
 #include "key/ECDSAKey.hxx"
@@ -92,6 +96,20 @@ ParseSSHAgentKey(SSH::Deserializer &d)
 
 		return std::make_unique<Ed25519Key>(public_key.first<32>(),
 						    secret_key.first<64>());
+#ifdef HAVE_LIBDECAF
+	} else if (key_type == "ssh-ed448"sv) {
+		// the public key is derived from the secret key
+		d.ReadLengthEncoded();
+
+		/* like ssh-ed25519, the secret key is followed by the
+		   public key */
+		const auto secret_key = d.ReadLengthEncoded();
+		if (secret_key.size() != Ed448Key::SECRET_KEY_SIZE + Ed448Key::PUBLIC_KEY_SIZE)
+			throw std::invalid_argument{"Malformed ed448 key"};
+
+		return std::make_unique<Ed448Key>(Ed448Key::Secret{},
+						  secret_key.first<Ed448Key::SECRET_KEY_SIZE>());
+#endif // HAVE_LIBDECAF
 #ifdef HAVE_OPENSSL
 	} else if (key_type == "ssh-rsa"sv) {
 		const auto n = d.ReadLengthEncoded();
@@ -206,6 +224,14 @@ try {
 
 		return std::make_unique<Ed25519Key>(public_key.first<32>(),
 						    fake_secret_key);
+#ifdef HAVE_LIBDECAF
+	} else if (algorithm == "ssh-ed448"sv) {
+		const auto public_key = d.ReadLengthEncoded();
+		if (public_key.size() != Ed448Key::PUBLIC_KEY_SIZE)
+			throw std::invalid_argument{"Malformed ed448 key"};
+
+		return std::make_unique<Ed448Key>(public_key.first<Ed448Key::PUBLIC_KEY_SIZE>());
+#endif // HAVE_LIBDECAF
 #ifdef HAVE_OPENSSL
 	} else if (algorithm == "ssh-rsa"sv) {
 		const auto e = d.ReadLengthEncoded();

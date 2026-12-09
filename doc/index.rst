@@ -109,7 +109,7 @@ Known attributes:
   option may appear more than once to load keys from multiple files to
   load multiple host keys (with different key algorithms).  If no host
   key is loaded, then the default host key files are used
-  (:file:`host_ed25519_key`, :file:`host_ecdsa_key`,
+  (:file:`host_ed25519_key`, :file:`host_ed448_key`, :file:`host_ecdsa_key`,
   :file:`host_rsa_key`, :file:`host_mldsa44_ed25519_key`,
   :file:`host_mldsa87_p384_key`); this option is only needed if
   certain listeners need a special non-standard host key.
