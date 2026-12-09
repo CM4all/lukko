@@ -10,6 +10,10 @@ if crypto_dep.found()
   test_sources += 'TestBignumSerializer.cxx'
 endif
 
+if libdecaf.found()
+  test_sources += 'TestCurve448Kex.cxx'
+endif
+
 test(
   'TestLukko',
   executable(
