@@ -1,4 +1,4 @@
-project('CM4all Lukko', 'cpp', version: '0.77',
+project('CM4all Lukko', 'cpp', version: '0.78',
   meson_version: '>= 1.2',
   default_options: [
     'cpp_std=c++23',
